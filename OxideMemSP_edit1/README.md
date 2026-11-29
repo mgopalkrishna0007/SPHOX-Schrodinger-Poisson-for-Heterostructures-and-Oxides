@@ -4,7 +4,7 @@ Modular version of `OxideMemSP_backup`. The physics and the plots are the same; 
 
 ## Run
 
-1. Pick a config by uncommenting its import in `master_run.py`.
+1. Pick a config by uncommenting its import in `master_run.py`. The configs live in `configurations/`, for example `from configurations.config_STOiSAP import config`. Each one explains its system and every setting at the top of the file.
 2. Set `"mixing_method"` in that config to `"anderson"` or `"alpha"`. To override it without editing the config, set `MIXING_METHOD_OVERRIDE` in `master_run.py`.
 3. Run `python master_run.py`.
 
@@ -105,7 +105,7 @@ The earlier key names (`carrier_heatmap`, `cb_wavefunctions`, …) still work. E
 |---|---|
 | `master_run.py` | Entry point. Calls simulation, then sweep, then plots. |
 | `master_helper.py` | `find_Ef_general`, `Schroed1D_dolfin`, `Poisson_dolfin` (unchanged) |
-| `config_*.py` | Materials, stack, BCs, doping/dipoles, sweep, solver and mixing settings |
+| `configurations/config_*.py` | One file per heterostructure: materials, stack, BCs, doping/dipoles, sweep, solver, mixing and plot settings, with a guide at the top |
 | `stack_geometry.py` | Stack expansion, layer boundaries, interface-relative layer lookup |
 | `mesh_generation.py` | Exact points, uniform mesh, tolerance-based merging, nodal widths |
 | `material_properties.py` | Layer index map, interface node, band edges, masses, ε(E) |

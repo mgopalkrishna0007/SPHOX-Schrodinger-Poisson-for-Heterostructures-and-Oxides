@@ -1,3 +1,19 @@
+# master_helper.py
+"""
+Core numerical routines of SPHOx (FEniCS / legacy DOLFIN). Called once per self-consistent loop by
+scf_solver.py; nothing here needs to be changed to set up a new heterostructure.
+
+find_Ef_general(...)   Fermi level from global charge neutrality: electrons and holes in every 2D
+                       subband (2D density of states with the subband's averaged effective mass,
+                       Fermi-Dirac occupation via logaddexp) balance the ionized donors/acceptors.
+                       Returns Ef, subband sheet densities N_n / P_m, ionized ND+/NA- and the residual.
+Schroed1D_dolfin(...)  1D effective-mass Schroedinger equation, -hbar^2/2 d/dz (1/m* d psi/dz) + V psi = E psi,
+                       solved as a generalized eigenproblem with SLEPc (shift-and-invert, targeted at the
+                       bottom of the potential, 'target magnitude'); returns sorted energies and
+                       normalized wavefunctions on the mesh nodes.
+Poisson_dolfin(...)    Poisson equation d/dz(eps0 eps dU/dz) = e rho for the electron potential energy U,
+                       with Dirichlet (fixed potential) or Neumann (zero field) conditions at each end.
+"""
 import numpy as np
 import scipy.integrate as integrate
 import scipy.optimize as optimize
