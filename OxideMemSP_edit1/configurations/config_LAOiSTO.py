@@ -64,6 +64,9 @@ Everything the solver needs is in the `config` dictionary below:
                      gap (gaps > max_real_gap_eV, e.g. vacuum, are ignored); or (ymin, ymax) in eV
    density_floor / density_decades   lower limit of the log density axes (m^-3)
    charge_xlim / charge_linear_ylim  zoom of the charge-distribution plots (nm / m^-3)
+   save_png / save_svg   True: every figure is also saved as PNG (300 dpi) / SVG, named after its title
+   figures_dir           folder for the saved figures; None = the code folder (next to master_run.py);
+                         the folder is printed after saving
 
 5. Boundary conditions (electron potential energy, eV)
    bc_left_type / bc_right_type   "dirichlet" (potential fixed to V_left/right_applied) or
@@ -167,6 +170,9 @@ config = {
     },
 
     # --- Plots ---
+    "save_png": False,
+    "save_svg": False,
+    "figures_dir": None,
     "plots": {
         "band_diagram_wavefunctions": False,
         "carrier_distribution_heatmap": True,

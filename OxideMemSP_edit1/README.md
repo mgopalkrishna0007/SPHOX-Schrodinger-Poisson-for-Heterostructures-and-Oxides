@@ -43,8 +43,6 @@ Every fixed charge (polar plane, doping, dipole) has a shape inside its layer:
 - Charge is spread by integrating the shape over each node's owned width (`charge_profiles.py`). The total sheet charge is therefore exact, and no charge leaves its layer.
 - The dipole moment depends on the shape. Step gives a separation of `t_layer/2`, and gaussian gives one slightly smaller than the delta separation because of the truncation.
 
-`charge_profiles_example.png` compares the three shapes at the STOiSAP interface.
-
 ## Printed diagnostics
 
 Two switches, in every config, control the extra output:
@@ -68,6 +66,8 @@ inserted + free charges (ions/doping + electrons/holes) + lattice + eps0*dU = 0
 ## Choosing plots (in every config, `"plots"`)
 
 Set each plot to `True` (draw it) or `False` (skip it):
+
+**Saving figures.** Set `"save_png": True` and/or `"save_svg": True` in the config to save every figure (PNG at 300 dpi, SVG), named after its title. They go to `"figures_dir"`, which defaults to the code folder next to `master_run.py`. The folder is printed after saving.
 
 Each key matches the figure title:
 

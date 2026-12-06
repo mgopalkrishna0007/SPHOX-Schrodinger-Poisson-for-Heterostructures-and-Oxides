@@ -8,9 +8,15 @@ All densities plotted are 3D volume densities (m^-3) on log axes; settings in co
 - plot_1 ... plot_7    : the individual figures of a single run
 - plot_all_results     : draws plots 1-7 and shows them
 - plot_thickness_sweep : critical-thickness curve of a thickness sweep
+- save_figures         : saves figures as PNG and/or SVG when config["save_png"] / ["save_svg"] are True
 """
+import os
+import re
 import numpy as np
 import matplotlib.pyplot as plt
+
+# Folder of the code (next to master_run.py): default destination of saved figures
+CODE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 ScF = 0.05  # Scaling factor for visualization heights
 
@@ -458,6 +464,39 @@ def apply_uniform_linewidth(fig, lw=2.0):
                     h.set_linewidth(lw)
 
 
+def _figure_name(fig, fallback):
+    title = fig._suptitle.get_text() if fig._suptitle is not None else ""
+    if not title and fig.axes:
+        title = fig.axes[0].get_title()
+    name = re.sub(r"[^A-Za-z0-9._-]+", "_", title or fallback).strip("_")
+    return name or fallback
+
+
+def save_figures(figs, config, names=None):
+    """Save figures as PNG (config["save_png"]) and/or SVG (config["save_svg"]).
+
+    Destination: config["figures_dir"] (absolute, or relative to the code folder); None -> the code
+    folder itself (next to master_run.py). File names come from the figure titles (or `names`), so a
+    later run with the same titles overwrites them. Prints the folder; returns it (None if not saving).
+    """
+    formats = [ext for ext, key in (("png", "save_png"), ("svg", "save_svg")) if (config or {}).get(key, False)]
+    if not formats or not figs:
+        return None
+    out = (config or {}).get("figures_dir") or CODE_DIR
+    if not os.path.isabs(out):
+        out = os.path.join(CODE_DIR, out)
+    out = os.path.abspath(out)
+    os.makedirs(out, exist_ok=True)
+    count = 0
+    for i, fig in enumerate(figs):
+        name = names[i] if names else _figure_name(fig, f"figure_{i + 1}")
+        for ext in formats:
+            fig.savefig(os.path.join(out, f"{name}.{ext}"), dpi=300 if ext == "png" else None, bbox_inches="tight")
+            count += 1
+    print(f"[plots] saved {count} file(s) ({', '.join(f.upper() for f in formats)}) to: {out}")
+    return out
+
+
 def plot_all_results(res, config, show=True):
     """Draw the plots switched on in config["plots"] (missing keys use DEFAULT_PLOTS) and show them."""
     user = config.get("plots") or {}
@@ -477,12 +516,13 @@ def plot_all_results(res, config, show=True):
     for fig in figs:
         add_minor_ticks(fig)
         apply_uniform_linewidth(fig, lw)
+    save_figures(figs, config)
     if show:
         plt.show()
     return figs
 
 
-def plot_thickness_sweep(uc_array, e_per_uc_array, fixed_stack, sweep_mat, show=True):
+def plot_thickness_sweep(uc_array, e_per_uc_array, fixed_stack, sweep_mat, show=True, config=None):
     """Critical Thickness Curve (electrons per unit cell vs. swept thickness)."""
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(uc_array, e_per_uc_array, marker='o', lw=2, color='blue', markersize=8, label='Simulated')
@@ -500,6 +540,7 @@ def plot_thickness_sweep(uc_array, e_per_uc_array, fixed_stack, sweep_mat, show=
     apply_uniform_linewidth(fig)
     # e/uc is best viewed on a linear scale to see it asymptotically approach 0.5
     fig.tight_layout()
+    save_figures([fig], config)
     if show:
         plt.show()
     return fig

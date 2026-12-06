@@ -46,6 +46,6 @@ def run_thickness_sweep(base_config):
         e_per_uc_array.append(e_per_uc)
 
     # Plotting the Critical Thickness Curve
-    plot_thickness_sweep(uc_array, e_per_uc_array, fixed_stack, sweep_mat)
+    plot_thickness_sweep(uc_array, e_per_uc_array, fixed_stack, sweep_mat, config=base_config)
 
     return uc_array, np.array(e_per_uc_array)
