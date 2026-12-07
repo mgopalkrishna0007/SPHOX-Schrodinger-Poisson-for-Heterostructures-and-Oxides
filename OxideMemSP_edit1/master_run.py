@@ -32,11 +32,11 @@ Module map
 import warnings
 import dolfin as df
 
-from configurations.config_LAOiSTO import config
+# from configurations.config_LAOiSTO import config
 # from configurations.config_LLOiSBO import config
 # from configurations.config_STO100iSTO111 import config
 # from configurations.config_STOiGTO import config
-# from configurations.config_STOiSAP import config
+from configurations.config_STOiSAP import config
 
 from simulation import run_heterostructure_simulation
 from thickness_sweep import run_thickness_sweep

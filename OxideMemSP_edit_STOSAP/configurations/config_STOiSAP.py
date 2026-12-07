@@ -294,7 +294,7 @@ config = {
     "donor_sweep": {
         "enabled": True,
         "doping_index": 0,
-        "values": [float(v) for v in np.geomspace(0.8, 0.001, 5)],
+        "values": [float(v) for v in np.geomspace(0.7, 0.01, 5)],
         "colormap": "viridis",
     },
 
@@ -310,7 +310,7 @@ config = {
         {
             "type": "donor",
             "profile": "step",
-            "value": +0.8,
+            "value": +0.0,
             "interface": ["Sapphire", "STO"],
             "direction": "right",
             "layer_offset": [1, 1],
