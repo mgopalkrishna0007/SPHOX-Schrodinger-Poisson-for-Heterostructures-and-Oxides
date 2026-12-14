@@ -310,7 +310,7 @@ config = {
         {
             "type": "donor",
             "profile": "step",
-            "value": +0.0,
+            "value": +0.3,
             "interface": ["Sapphire", "STO"],
             "direction": "right",
             "layer_offset": [1, 1],
