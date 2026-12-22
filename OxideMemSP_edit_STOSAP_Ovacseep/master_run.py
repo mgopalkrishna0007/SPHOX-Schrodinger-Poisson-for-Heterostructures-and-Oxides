@@ -10,7 +10,8 @@ How to run
 
 What happens, step by step
     0. donor sweep (if config["donor_sweep"]["enabled"]): run_donor_sweep repeats the simulation for every
-       donor value and overlays band diagrams + electron densities instead of steps 1-3 (donor_sweep.py)
+       donor value and overlays band diagrams + electron densities instead of steps 1-3 (donor_sweep.py),
+       then splits the electrons per atomic layer (e/uc per layer, target layer)      (layer_charge.py)
     1. run_heterostructure_simulation   -> stack, mesh, material properties, fixed charges and the
                                            self-consistent Schroedinger-Poisson loop    (simulation.py)
     2. run_thickness_sweep (if enabled)  -> critical-thickness curve                     (thickness_sweep.py)
@@ -30,6 +31,7 @@ Module map
     simulation.py           run_heterostructure_simulation (ties the above together)
     thickness_sweep.py      critical-thickness sweep
     donor_sweep.py          donor-density sweep (overlaid runs)
+    layer_charge.py         electrons per atomic layer (e/uc) for every run of the donor sweep
     plotting.py             all figures
 """
 import warnings

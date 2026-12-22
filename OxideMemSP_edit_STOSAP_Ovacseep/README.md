@@ -1,10 +1,10 @@
-# OxideMemSP_edit_STOSAP
+# OxideMemSP_edit_STOSAP_Ovacseep
 
-Copy of `OxideMemSP_edit1` for the sapphire/STO donor sweep.
+Copy of `OxideMemSP_edit1` for the sapphire/STO O-vacancy (donor) sweep.
 
 ## Donor sweep (`configurations/config_STOiSAP.py`, `donor_sweep.py`)
 
-`"donor_sweep": {"enabled": True, ...}` makes `master_run.py` run the full simulation once per value of `doping_profiles[doping_index]`. The default is 5 log-spaced values from 0.8 down to 0.001 e/uc.
+`"donor_sweep": {"enabled": True, ...}` makes `master_run.py` run the full simulation once per value of `doping_profiles[doping_index]`. The default is 5 log-spaced values from 0.7 down to 0.01 e/uc.
 
 **Printed:** a summary table with, for each value:
 - its colour;
@@ -18,7 +18,32 @@ Copy of `OxideMemSP_edit1` for the sapphire/STO donor sweep.
 - `Donor Sweep: Band Diagram`: the full stack, and a zoom on the STO conduction band (dashed lines are Ef).
 - `Donor Sweep: Electron Density`: N_3D on a log axis.
 
-Each value has one colour, given in the legends. Set `"save_png"`/`"save_svg"` to True to save both figures. Set `"enabled": False` for a normal single run.
+Each value has one colour, given in the legends. Set `"save_png"`/`"save_svg"` to True to save the figures. Set `"enabled": False` for a normal single run.
+
+## Layer-resolved electrons (`donor_sweep["layer_charge"]`, `layer_charge.py`)
+
+After the sweep, the electron density of every run is split over the atomic layers of the stack:
+
+    e/uc(layer) = uc_area(layer) × ∫ N_3D dz over the layer (between its boundaries)
+
+The layers add up to the total electrons, so the whole stack (counted per STO unit cell) equals the swept vacancy charge. STO layers are numbered from the interface: `SrO #1`, `TiO2 #1`, `SrO #2`, ...
+
+| Key | Meaning |
+|---|---|
+| `enabled` | `True`: run after the sweep |
+| `film` | material whose layers are tabulated (`"STO"`) |
+| `n_layers` | how many film layers, from the interface, are printed and plotted |
+| `target_layer` | layer followed across the sweep (`"TiO2 #1"`) |
+| `target_e_per_uc` | reference e/uc for that layer (`0.4`: Ti 3.6+ in the first unit cell, as reported in the paper) |
+| `nominal_valence` | `{"TiO2": 4}` prints the Ti oxidation state, 4 − e/uc |
+| `save_csv` | `True`: writes `Donor_Sweep_Layer_Electrons.csv` (every layer × every value) to `figures_dir` |
+
+**Printed:**
+- e/uc in each of the first `n_layers` STO layers, one column per swept value, with the sums;
+- the target layer and its unit cell (`SrO #1 + TiO2 #1`) against the swept value, with the Ti valence and the swept value at which the target is reached (linear interpolation between runs), or the largest value reached;
+- per run, the layer holding the most electrons, and the position (from the interface) and height of the N_3D peak, showing the peak moving towards the interface as the vacancy grows.
+
+**Plotted:** `Donor Sweep: Layer-resolved Electrons`: e/uc per layer (one line per value, target layer shaded), and the target layer and its unit cell against the swept value with the target line.
 
 ---
 

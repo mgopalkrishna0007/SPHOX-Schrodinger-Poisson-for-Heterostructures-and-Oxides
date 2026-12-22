@@ -8,14 +8,19 @@ System
   Left end (sapphire) fixed at 0 V; right end (vacuum) field free. The vacuum layer is a hard wall
   that keeps electron states from piling up at the free STO surface.
 
-Donor sweep (this folder, OxideMemSP_edit_STOSAP)
+Donor sweep (this folder, OxideMemSP_edit_STOSAP_Ovacseep)
   donor_sweep.enabled = True: master_run.py runs the simulation once for every value in
-  donor_sweep["values"] (default 5 log-spaced values 0.8 -> 0.001 e/uc) of doping_profiles[0], prints a
+  donor_sweep["values"] (default 5 log-spaced values 0.7 -> 0.01 e/uc) of doping_profiles[0], prints a
   summary table (electrons, Ef, band bending, color of each value) and overlays the band diagrams and
   electron densities, one color per value. Set enabled = False for a single run with the usual plots.
+  donor_sweep.layer_charge: after the sweep, N_3D is integrated over every atomic layer (x its uc_area)
+  to give e/uc per layer. Printed: the first n_layers STO layers from the interface for every value,
+  target_layer (TiO2 #1) against the swept value with the value where it reaches target_e_per_uc
+  (0.4 e/uc = Ti 3.6+ in the first unit cell, as reported in the paper), and where the electron peak
+  sits in each run. Plotted: "Donor Sweep: Layer-resolved Electrons". save_csv writes the full table.
 
 Charges at the interface
-  doping_profiles : donor sheet of 0.8 e/uc in the first STO layer (offset 1 = SrO), step profile;
+  doping_profiles : donor sheet of 0.3 e/uc in the first STO layer (offset 1 = SrO), step profile;
                     the offset-2 and offset-154 entries are kept at 0 for quick scans.
   dipole_configs  : one dipole of 0.8 e/uc in the TiO2 plane of the second STO unit cell (offset 4),
                     step profile (+ on the sapphire side, - on the film side, separation t/2).
@@ -296,6 +301,16 @@ config = {
         "doping_index": 0,
         "values": [float(v) for v in np.geomspace(0.7, 0.01, 5)],
         "colormap": "viridis",
+        # electrons per atomic layer (e/uc) for every swept value (layer_charge.py)
+        "layer_charge": {
+            "enabled": True,
+            "film": "STO",
+            "n_layers": 12,                       # STO layers from the interface in the table / plot
+            "target_layer": "TiO2 #1",            # first TiO2 plane on sapphire
+            "target_e_per_uc": 0.4,               # Ti 3.6+ in the first unit cell (paper)
+            "nominal_valence": {"TiO2": 4},       # prints the Ti oxidation state 4 - e/uc
+            "save_csv": True,                     # Donor_Sweep_Layer_Electrons.csv in figures_dir
+        },
     },
 
     # --- Stack, sweep, extra charges ---

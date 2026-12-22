@@ -629,3 +629,63 @@ def plot_donor_sweep(values, results, config, colors=None, film="STO", show=True
     if show:
         plt.show()
     return figs
+
+
+def plot_layer_charge(analysis, config, colors=None, show=True):
+    """Layer-resolved electrons of a donor sweep (layer_charge.analyze_layer_charge):
+    left, e/uc in each film layer from the interface (one line per swept value);
+    right, the target layer and its unit cell against the swept value, with the target e/uc."""
+    lc = config.get("donor_sweep", {}).get("layer_charge", {}) or {}
+    values, E, show_idx = analysis["values"], analysis["E"], analysis["show"]
+    t0 = analysis["tables"][0]
+    colors = colors or sweep_colors(values, config.get("donor_sweep", {}).get("colormap", "viridis"))
+    labels = [t0["labels"][i] for i in show_idx]
+    x = np.arange(len(show_idx))
+
+    fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6), gridspec_kw={"width_ratios": [1.25, 1.0]})
+    target = analysis.get("target")
+    if target in labels:
+        k = labels.index(target)
+        axA.axvspan(k - 0.5, k + 0.5, color="red", alpha=0.08, lw=0)
+    for v, c, row in zip(values, colors, E):
+        axA.plot(x, row[show_idx], color=c, marker="o", ms=5, label=f"donor {v:.3g} e/uc", zorder=10)
+    axA.set_xticks(x)
+    axA.set_xticklabels(labels, rotation=45, ha="right")
+    axA.set(xlim=(-0.5, len(x) - 0.5), ylim=(0, None), ylabel="Electrons per layer (e/uc)",
+            title=f"Electrons per atomic layer of {analysis['film']} (from the interface)")
+    axA.grid(alpha=0.3)
+    axA.legend(loc="best", fontsize=9)
+
+    if analysis.get("target_series") is not None:
+        ser, uc = analysis["target_series"], analysis["uc_series"]
+        order = np.argsort(values)
+        vs = np.asarray(values)[order]
+        axB.plot(vs, np.asarray(ser)[order], color="black", zorder=9, label=f"{target}")
+        axB.scatter(values, ser, c=colors, s=60, zorder=11, edgecolors="black", linewidths=0.6)
+        if analysis.get("uc_label") and analysis["uc_label"] != target:
+            axB.plot(vs, np.asarray(uc)[order], color="0.45", ls="--", marker="s", ms=5, zorder=8,
+                     label=analysis["uc_label"])
+        t_val = lc.get("target_e_per_uc")
+        if t_val is not None:
+            nom = (lc.get("nominal_valence") or {}).get(t0["names"][t0["labels"].index(target)])
+            lab = f"target {t_val} e/uc" + (f" (valence {nom - t_val:+.1f})" if nom is not None else "")
+            axB.axhline(t_val, color="red", ls=":", zorder=7, label=lab)
+            if analysis.get("crossing") is not None:
+                axB.axvline(analysis["crossing"], color="red", ls=":", zorder=7)
+        axB.set(xlabel="Swept donor / O vacancy (e/uc)", ylabel="Electrons (e/uc)", ylim=(0, None),
+                title=f"{target} across the sweep")
+        axB.grid(alpha=0.3)
+        axB.legend(loc="center left", fontsize=9)
+    else:
+        axB.set_axis_off()
+    fig.suptitle("Donor Sweep: Layer-resolved Electrons")
+    fig.tight_layout()
+
+    lw = float(_plot_settings(config).get("linewidth", 2.0))
+    add_minor_ticks(fig)
+    axA.xaxis.set_minor_locator(plt.NullLocator())      # categorical axis: no minor ticks
+    apply_uniform_linewidth(fig, lw)
+    save_figures([fig], config, names=["Donor_Sweep_Layer_Electrons"])
+    if show:
+        plt.show()
+    return fig
